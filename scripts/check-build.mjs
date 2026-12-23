@@ -21,7 +21,7 @@ for (const file of files) {
   const html = await readFile(file, 'utf8');
   const local = relative(dist, file).split('\\').join('/');
   const pagePath = base + local.replace(/index\.html$/, '');
-  for (const match of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
+  for (const match of html.matchAll(/\b(?:href|src|data)="([^"]*)"/g)) {
     const value = match[1].replaceAll('&amp;', '&');
     if (!value || /^(?:https?:|mailto:|tel:|data:|\/\/)/i.test(value)) continue;
     const url = new URL(value, 'https://local.invalid' + pagePath);
