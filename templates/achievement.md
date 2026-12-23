@@ -1,12 +1,8 @@
 ---
-title: "[ACHIEVEMENT TITLE]"
-description: "[Describe the milestone and its context.]"
-category: Academic milestones
-example: true
+title: "Achievement title"
+period: "2026"
+description: "Describe the recognition and context."
+category: Mathematics
 featured: false
-# date: "YYYY-MM-DD"
-# datePrecision: year
-# link: "https://example.com/supporting-information"
+order: 0
 ---
-
-[Optional notes for your records.]
