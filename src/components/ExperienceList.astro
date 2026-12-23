@@ -1,0 +1,12 @@
+---
+import { experiences } from '../data/experience';
+---
+<div class="experience-list">
+  {experiences.map((entry) => (
+    <article class="experience-entry">
+      <p class="card-category">{entry.organisation}{entry.period && ` · ${entry.period}`}</p>
+      <h3>{entry.title}</h3>
+      <ul>{entry.contributions.map((item) => <li>{item}</li>)}</ul>
+    </article>
+  ))}
+</div>

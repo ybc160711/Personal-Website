@@ -5,11 +5,11 @@ import { sitePath, isCurrentSection } from '../lib/paths';
 
 const items = [
   { label: 'Home', path: '' },
-  { label: 'About', path: 'about/' },
-  { label: 'Projects', path: 'projects/' },
-  { label: 'Achievements', path: 'achievements/' },
+  { label: 'Portfolio', path: 'portfolio/' },
+  { label: 'CV', path: 'cv/' },
 ];
-const active = (path: string) => isCurrentSection(Astro.url.pathname, path);
+const active = (path: string) => isCurrentSection(Astro.url.pathname, path)
+  || (path === 'portfolio/' && isCurrentSection(Astro.url.pathname, 'projects/'));
 ---
 <header class="site-header">
   <div class="container header-inner">
@@ -19,9 +19,10 @@ const active = (path: string) => isCurrentSection(Astro.url.pathname, path);
     </a>
     <nav class="desktop-nav" aria-label="Main navigation">
       {items.map((item) => (
-        <a href={sitePath(item.path)} class:list={['nav-link', { 'is-active': active(item.path) }]} aria-current={active(item.path) ? 'page' : undefined}>{item.label}</a>
+        <a href={sitePath(item.path)}
+          class:list={[item.path === 'cv/' ? 'nav-cv' : 'nav-link', { 'is-active': active(item.path) }]}
+          aria-current={active(item.path) ? 'page' : undefined}>{item.label}</a>
       ))}
-      <a class:list={['nav-cv', { 'is-active': active('cv/') }]} href={sitePath('cv/')} aria-current={active('cv/') ? 'page' : undefined}>CV</a>
     </nav>
     <details class="mobile-nav">
       <summary>Menu <span class="menu-lines" aria-hidden="true"></span></summary>
@@ -29,7 +30,6 @@ const active = (path: string) => isCurrentSection(Astro.url.pathname, path);
         {items.map((item) => (
           <a href={sitePath(item.path)} aria-current={active(item.path) ? 'page' : undefined}>{item.label}</a>
         ))}
-        <a href={sitePath('cv/')} aria-current={active('cv/') ? 'page' : undefined}>CV</a>
       </nav>
     </details>
   </div>
