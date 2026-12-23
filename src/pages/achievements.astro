@@ -1,13 +1,4 @@
 ---
-import MainLayout from '../layouts/MainLayout.astro';
-import PageIntro from '../components/PageIntro.astro';
-import AchievementTimeline from '../components/AchievementTimeline.astro';
-import { getAchievements } from '../lib/content';
-const achievements = await getAchievements();
+import RedirectPage from '../components/RedirectPage.astro';
 ---
-<MainLayout title="Achievements" description="A chronological record of academic and professional milestones.">
-  <PageIntro eyebrow="Milestones" title="Achievements" description="A chronological record of academic and professional milestones." />
-  <div class="container archive-body">
-    <AchievementTimeline entries={achievements} />
-  </div>
-</MainLayout>
+<RedirectPage to="portfolio/#achievements" />
