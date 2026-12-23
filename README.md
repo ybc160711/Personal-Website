@@ -29,7 +29,7 @@ BASE_PATH=/Personal-Website npm run check:build
 
 ## Edit content
 
-- Edit `src/data/profile.ts` for the profile, contact links, research interests, skills and languages.
+- Edit `src/data/profile.ts` for the profile, contact links and research interests.
 - Edit `src/data/experience.ts` for leadership and experience.
 - Copy `templates/project.md` into `src/content/projects/` with a descriptive filename. Each entry generates a project page and appears in the portfolio. Set `featured: true` to include it on the homepage. Lower `order` values appear first. Add `status: Ongoing` or `status: Completed` when known.
 - Choose a category and format from `src/data/categories.ts`. Use the Markdown body for sections appropriate to the work. Mathematical notation is supported. Add verified findings only when available.
@@ -40,9 +40,9 @@ The content schema validates entries during the build. The previous About, Proje
 
 ## CV files
 
-The original supplied PDF is `public/documents/Yebum_Choi_Overleaf_CV.pdf`. It is offered unchanged as a download. **The original contains a phone number and previous schooling, and anyone can access it on the public site.** Replace it with a suitable public version if that exposure is no longer desired.
+The CV page embeds the original PDF at `public/documents/Yebum_Choi_Overleaf_CV.pdf`. The original contains a phone number and previous schooling, which are visible in the public viewer. The file remains unchanged. The separate `cv-preview.pdf` and `cv-preview.jpg` are retained in the repository and are not displayed on the CV page.
 
-The embedded `public/documents/cv-preview.pdf` is a separate preview with private contact details and previous schooling removed. The accompanying `cv-preview.jpg` provides a visible preview in browsers without an embedded PDF viewer. When updating the original, also replace the preview with a public-safe version and verify it visually. Regenerate its first-page image with `pdftoppm -scale-to 1600 -jpeg -jpegopt quality=90 -singlefile public/documents/cv-preview.pdf public/documents/cv-preview`. The online CV content is maintained in the structured source files above.
+Replace the original file when updating the CV, keeping its filename or updating `cvFile` in `src/data/profile.ts`.
 
 ## GitHub Pages
 
