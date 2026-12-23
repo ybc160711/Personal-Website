@@ -1,79 +1,23 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
-import Arrow from '../components/Arrow.astro';
-import AchievementTimeline from '../components/AchievementTimeline.astro';
-import ExperienceList from '../components/ExperienceList.astro';
 import { profile } from '../data/profile';
 import { sitePath } from '../lib/paths';
-import { hasCv, hasCvPreview } from '../lib/cv';
-import { getProjects, getAchievements } from '../lib/content';
+import { hasCv } from '../lib/cv';
 
-const cvReady = hasCv();
-const previewReady = hasCvPreview();
-const projects = await getProjects();
-const achievements = await getAchievements();
+const ready = hasCv();
+const documentPath = sitePath(profile.cvFile);
 ---
-<MainLayout title="CV" description="Yebum Choi's academic CV, education, achievements and experience.">
-  <PageIntro eyebrow="Academic profile" title="Curriculum Vitae" description="Education, academic work and leadership experience." />
-  <div class="container cv-content">
-    <section class="detail-section" aria-labelledby="cv-profile">
-      <h2 id="cv-profile">Profile</h2>
-      <div class="detail-copy">{profile.introduction.map((paragraph) => <p>{paragraph}</p>)}</div>
-    </section>
-    <section class="detail-section" aria-labelledby="cv-education">
-      <h2 id="cv-education">Education</h2>
-      <div class="detail-copy">
-        <h3>{profile.university}</h3>
-        <p>{profile.degree}</p>
-        <p class="detail-muted">{profile.studyDates}</p>
-      </div>
-    </section>
-    <section class="detail-section" aria-labelledby="cv-achievements">
-      <h2 id="cv-achievements">Selected Achievements</h2>
-      <div class="detail-copy"><AchievementTimeline entries={achievements} /></div>
-    </section>
-    <section class="detail-section" aria-labelledby="cv-experience">
-      <h2 id="cv-experience">Leadership and Experience</h2>
-      <div class="detail-copy"><ExperienceList /></div>
-    </section>
-    <section class="detail-section" aria-labelledby="cv-projects">
-      <h2 id="cv-projects">Research and Projects</h2>
-      <div class="detail-copy">
-        <ul class="cv-projects">{projects.map((project) => (
-          <li><a href={sitePath(`projects/${project.id}/`)}>{project.data.title}</a><span>{project.data.category}</span></li>
-        ))}</ul>
-      </div>
-    </section>
-    <section class="detail-section" aria-labelledby="cv-skills">
-      <h2 id="cv-skills">Skills</h2>
-      <ul class="skill-list">{profile.cvSkills.map((skill) => <li>{skill}</li>)}</ul>
-    </section>
-    <section class="detail-section" aria-labelledby="cv-languages">
-      <h2 id="cv-languages">Languages</h2>
-      <ul class="skill-list">{profile.languages.map((language) => <li>{language}</li>)}</ul>
-    </section>
-    <section class="cv-pdf-section" aria-labelledby="cv-pdf">
-      <p class="eyebrow">Document</p>
-      <h2 id="cv-pdf">CV PDF</h2>
-      {cvReady
-        ? <><p>The original PDF is available to download. It retains details omitted from the online CV.</p>
-          <a class="button button-primary" href={sitePath(profile.cvFile)} download="Yebum_Choi_Overleaf_CV.pdf">Download original CV <Arrow direction="down" /></a></>
-        : <p class="empty-state">The original CV PDF has not been added.</p>}
-      {previewReady && <div class="pdf-preview">
-        <h3>Online PDF preview</h3>
-        <p>The preview omits private contact details and previous schooling.</p>
-        <figure class="pdf-snapshot">
-          <img src={sitePath('documents/cv-preview.jpg')} alt="First page of the public CV preview. The full CV text is available above." width="1131" height="1600" loading="lazy" decoding="async" />
-        </figure>
-        <details class="embedded-pdf">
-          <summary>Show embedded PDF viewer</summary>
-          <object data={sitePath(profile.cvPreview)} type="application/pdf" aria-label="Public CV PDF preview">
-            <p>PDF viewing is unavailable here. <a class="text-link" href={sitePath(profile.cvPreview)}>Open the preview PDF</a>.</p>
-          </object>
-        </details>
-        <a class="text-link" href={sitePath(profile.cvPreview)}>Open preview PDF <Arrow /></a>
-      </div>}
-    </section>
+<MainLayout title="CV" description="Yebum Choi's curriculum vitae.">
+  <PageIntro eyebrow="Academic profile" title="Curriculum Vitae" />
+  <div class="container cv-viewer">
+    {ready ? (
+      <>
+        <object data={documentPath} type="application/pdf" aria-label="Curriculum vitae PDF">
+          <p>PDF viewing is unavailable here. <a class="text-link" href={documentPath}>Open the CV PDF</a>.</p>
+        </object>
+        <p class="cv-viewer-fallback"><a class="text-link" href={documentPath} target="_blank" rel="noopener">Open PDF in a new tab</a></p>
+      </>
+    ) : <p class="empty-state">The CV PDF has not been added yet.</p>}
   </div>
 </MainLayout>
