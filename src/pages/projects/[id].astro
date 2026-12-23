@@ -5,26 +5,38 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import ContentImage from '../../components/ContentImage.astro';
 import Prose from '../../components/Prose.astro';
 import Arrow from '../../components/Arrow.astro';
+import RedirectPage from '../../components/RedirectPage.astro';
 import { getProjects } from '../../lib/content';
 import { sitePath } from '../../lib/paths';
+
 export async function getStaticPaths() {
-  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+  const projects = await getProjects();
+  const current = projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+  const oldExamples = ['chemical-engineering', 'machine-learning', 'scientific-computing']
+    .filter((id) => !projects.some((project) => project.id === id))
+    .map((id) => ({ params: { id }, props: { project: null } }));
+  return [...current, ...oldExamples];
 }
-interface Props { project: CollectionEntry<'projects'>; }
+interface Props { project: CollectionEntry<'projects'> | null; }
 const { project } = Astro.props;
-const { title, description, category, github, cover, image, imageAlt, example } = project.data;
-const { Content } = await render(project);
+const rendered = project ? await render(project) : null;
+const Content = rendered?.Content;
 ---
-<MainLayout title={title} description={description}>
-  <article class="reading-container article-page">
-    <a class="text-link back-link" href={sitePath('projects/')}><Arrow direction="left" /> All projects</a>
-    <header class="article-header">
-      <p class="eyebrow">{category}{example && ' · Example placeholder'}</p>
-      <h1>{title}</h1>
-      <p class="article-excerpt">{description}</p>
-      {github && <a class="text-link" href={github}>GitHub repository <Arrow /></a>}
-    </header>
-    {(cover || image) && <ContentImage cover={cover} path={image} alt={imageAlt} class="article-cover" sizes="(max-width: 760px) 90vw, 760px" />}
-    <Prose><Content /></Prose>
-  </article>
-</MainLayout>
+{project && Content ? (
+  <MainLayout title={project.data.title} description={project.data.description}>
+    <article class="reading-container article-page" data-format={project.data.format}>
+      <a class="text-link back-link" href={sitePath('portfolio/#projects')}><Arrow direction="left" /> All projects</a>
+      <header class="article-header">
+        <p class="eyebrow">{project.data.category}{project.data.status && ` · ${project.data.status}`}</p>
+        <h1>{project.data.title}</h1>
+        <p class="article-excerpt">{project.data.description}</p>
+        {project.data.subjects.length > 0 && <ul class="subject-list" aria-label="Subject areas">
+          {project.data.subjects.map((subject) => <li>{subject}</li>)}
+        </ul>}
+        {project.data.github && <a class="text-link" href={project.data.github}>GitHub repository <Arrow /></a>}
+      </header>
+      {(project.data.cover || project.data.image) && <ContentImage cover={project.data.cover} path={project.data.image} alt={project.data.imageAlt} class="article-cover" sizes="(max-width: 760px) 90vw, 760px" />}
+      <Prose><Content /></Prose>
+    </article>
+  </MainLayout>
+) : <RedirectPage to="portfolio/#projects" />}
