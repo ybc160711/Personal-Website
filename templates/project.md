@@ -1,32 +1,17 @@
 ---
-title: "[PROJECT TITLE]"
-description: "[Write a short description of the work.]"
-category: Chemical Engineering
+title: "Project title"
+description: "A concise, factual description."
+category: "Mathematical Report"
+format: mathematical
+subjects: []
+# status: Ongoing
 featured: false
-example: true
 order: 0
 # cover: "./cover.jpg"
-# image: "images/project-cover.jpg"
-# imageAlt: "Describe the project figure."
-# github: "https://github.com/your-username/your-repository"
+# imageAlt: "Describe the cover image."
+# github: "https://github.com/owner/repository"
 ---
 
 ## Overview
 
-[Describe the project and its context.]
-
-## Motivation and objectives
-
-[Explain the question and what you aimed to do.]
-
-## Methodology
-
-[Describe your approach and any technologies used.]
-
-## Results
-
-[Add actual findings when available. Remove sections that do not apply.]
-
-## References
-
-[Add relevant references or links.]
+Describe the work and its context. Add sections suited to the project when details are available.

@@ -1,7 +1,8 @@
 ---
-interface Props { category: string; }
-const { category } = Astro.props;
-const kind = category === 'Chemical Engineering' ? 'process' : category === 'Scientific Machine Learning' || category === 'Mathematics' ? 'field' : 'network';
+import type { projectFormats } from '../data/categories';
+interface Props { format: (typeof projectFormats)[number]; }
+const { format } = Astro.props;
+const kind = format === 'mathematical' ? 'field' : format === 'scientific' ? 'process' : 'network';
 const grid = Array.from({ length: 17 }, (_, i) => i * 18 + 6);
 const curves = Array.from({ length: 15 }, (_, i) => {
   const y = 18 + i * 8;

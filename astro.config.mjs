@@ -13,7 +13,13 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://example.github.io',
   base: base === '/' ? '/' : base + '/',
   trailingSlash: 'always',
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({
+    filter: (page) => {
+      const path = new URL(page).pathname;
+      return !/\/(?:about|achievements)\/$/.test(path)
+        && !/\/projects\/(?:category\/.*|chemical-engineering|machine-learning|scientific-computing)?\/?$/.test(path);
+    },
+  })],
   vite: { plugins: [tailwindcss()] },
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),

@@ -1,0 +1,38 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import AchievementTimeline from '../components/AchievementTimeline.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import { getProjects, getAchievements } from '../lib/content';
+
+const projects = await getProjects();
+const achievements = await getAchievements();
+---
+<MainLayout title="Portfolio" description="Research projects, academic achievements and leadership experience.">
+  <PageIntro eyebrow="Academic work" title="Portfolio" description="Mathematical reports, scientific research, achievements and leadership experience." />
+  <div class="container portfolio-body">
+    <nav class="section-nav" aria-label="Portfolio sections">
+      <a href="#projects">Research and Projects</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#leadership">Leadership and Experience</a>
+    </nav>
+    <section class="portfolio-section" id="projects" aria-labelledby="projects-heading">
+      <p class="eyebrow">Selected work</p>
+      <h2 id="projects-heading">Research and Projects</h2>
+      <div class="project-grid portfolio-grid">
+        {projects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </section>
+    <section class="portfolio-section" id="achievements" aria-labelledby="achievements-heading">
+      <p class="eyebrow">Milestones</p>
+      <h2 id="achievements-heading">Achievements</h2>
+      <AchievementTimeline entries={achievements} />
+    </section>
+    <section class="portfolio-section" id="leadership" aria-labelledby="leadership-heading">
+      <p class="eyebrow">Responsibilities and contributions</p>
+      <h2 id="leadership-heading">Leadership and Experience</h2>
+      <ExperienceList />
+    </section>
+  </div>
+</MainLayout>
