@@ -1,0 +1,11 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ProjectArchive from '../../components/ProjectArchive.astro';
+import { getProjects } from '../../lib/content';
+const projects = await getProjects();
+---
+<MainLayout title="Projects" description="A portfolio of projects in engineering, mathematics and machine learning.">
+  <PageIntro eyebrow="Selected work" title="Projects" description="An archive of projects across engineering, mathematics and computational science." />
+  <ProjectArchive projects={projects} />
+</MainLayout>

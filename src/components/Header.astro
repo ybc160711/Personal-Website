@@ -1,0 +1,36 @@
+---
+import Mark from './Mark.astro';
+import { profile } from '../data/profile';
+import { sitePath, isCurrentSection } from '../lib/paths';
+
+const items = [
+  { label: 'Home', path: '' },
+  { label: 'About', path: 'about/' },
+  { label: 'Projects', path: 'projects/' },
+  { label: 'Achievements', path: 'achievements/' },
+];
+const active = (path: string) => isCurrentSection(Astro.url.pathname, path);
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={sitePath()} aria-label={`${profile.name} — Home`}>
+      <Mark />
+      <span>{profile.name}</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      {items.map((item) => (
+        <a href={sitePath(item.path)} class:list={['nav-link', { 'is-active': active(item.path) }]} aria-current={active(item.path) ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a class:list={['nav-cv', { 'is-active': active('cv/') }]} href={sitePath('cv/')} aria-current={active('cv/') ? 'page' : undefined}>CV</a>
+    </nav>
+    <details class="mobile-nav">
+      <summary>Menu <span class="menu-lines" aria-hidden="true"></span></summary>
+      <nav aria-label="Mobile navigation">
+        {items.map((item) => (
+          <a href={sitePath(item.path)} aria-current={active(item.path) ? 'page' : undefined}>{item.label}</a>
+        ))}
+        <a href={sitePath('cv/')} aria-current={active('cv/') ? 'page' : undefined}>CV</a>
+      </nav>
+    </details>
+  </div>
+</header>

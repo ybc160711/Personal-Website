@@ -1,0 +1,30 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import MainLayout from '../../layouts/MainLayout.astro';
+import ContentImage from '../../components/ContentImage.astro';
+import Prose from '../../components/Prose.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getProjects } from '../../lib/content';
+import { sitePath } from '../../lib/paths';
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const { title, description, category, github, cover, image, imageAlt, example } = project.data;
+const { Content } = await render(project);
+---
+<MainLayout title={title} description={description}>
+  <article class="reading-container article-page">
+    <a class="text-link back-link" href={sitePath('projects/')}><Arrow direction="left" /> All projects</a>
+    <header class="article-header">
+      <p class="eyebrow">{category}{example && ' · Example placeholder'}</p>
+      <h1>{title}</h1>
+      <p class="article-excerpt">{description}</p>
+      {github && <a class="text-link" href={github}>GitHub repository <Arrow /></a>}
+    </header>
+    {(cover || image) && <ContentImage cover={cover} path={image} alt={imageAlt} class="article-cover" sizes="(max-width: 760px) 90vw, 760px" />}
+    <Prose><Content /></Prose>
+  </article>
+</MainLayout>

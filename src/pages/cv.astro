@@ -1,0 +1,20 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Arrow from '../components/Arrow.astro';
+import { profile } from '../data/profile';
+import { sitePath } from '../lib/paths';
+import { hasCv } from '../lib/cv';
+const cvReady = hasCv();
+---
+<MainLayout title="CV" description="Download the academic and professional CV.">
+  <PageIntro eyebrow="Professional profile" title="Curriculum Vitae" description="A downloadable overview of academic and professional experience." />
+  <div class="container archive-body">
+    <div class="cv-panel">
+      <h2>CV PDF</h2>
+      {cvReady
+        ? <><p>Download the latest version of the CV.</p><a class="button button-primary" href={sitePath(profile.cvFile)} download>Download CV PDF <Arrow /></a></>
+        : <><p class="empty-state">The CV PDF has not been added yet.</p><button class="button button-secondary" type="button" disabled>Download CV PDF</button></>}
+    </div>
+  </div>
+</MainLayout>

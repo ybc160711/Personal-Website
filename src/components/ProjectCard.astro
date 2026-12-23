@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ContentImage from './ContentImage.astro';
+import ProjectIllustration from './ProjectIllustration.astro';
+import Arrow from './Arrow.astro';
+import { sitePath } from '../lib/paths';
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const { title, description, category, cover, image, imageAlt, github, example } = project.data;
+const href = sitePath(`projects/${project.id}/`);
+---
+<article class="project-card">
+  <div class="project-visual">
+    {cover || image
+      ? <ContentImage cover={cover} path={image} alt={imageAlt} sizes="(max-width: 520px) 90vw, (max-width: 760px) 45vw, 33vw" />
+      : <ProjectIllustration category={category} />}
+  </div>
+  <div class="project-card-body">
+    <p class="card-category">{category}</p>
+    <h3><a href={href}>{title}</a></h3>
+    <p class="card-description">{description}</p>
+    <div class="card-links">
+      <a class="text-link" href={href}>View project <Arrow /></a>
+      {github && <a class="text-link" href={github}>GitHub <Arrow /></a>}
+      {example && <span class="example-label">Example placeholder</span>}
+    </div>
+  </div>
+</article>

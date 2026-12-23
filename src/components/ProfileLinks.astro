@@ -1,0 +1,18 @@
+---
+import { profile } from '../data/profile';
+interface Props { showEmail?: boolean; }
+const { showEmail = true } = Astro.props;
+const emailReady = !profile.email.startsWith('[');
+const links = [
+  { label: 'GitHub', value: profile.github },
+  { label: 'LinkedIn', value: profile.linkedin },
+];
+---
+<div class="profile-links">
+  {showEmail && (emailReady
+    ? <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    : <span class="unavailable">{profile.email}</span>)}
+  {links.map(({ label, value }) => value.startsWith('[')
+    ? <span class="unavailable" title={value}>{label}<span class="sr-only"> profile not added</span></span>
+    : <a href={value}>{label}</a>)}
+</div>

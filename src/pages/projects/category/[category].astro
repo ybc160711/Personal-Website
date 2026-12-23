@@ -1,0 +1,17 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import ProjectArchive from '../../../components/ProjectArchive.astro';
+import { projectCategories } from '../../../data/categories';
+import { categorySlug } from '../../../lib/paths';
+import { getProjects } from '../../../lib/content';
+export function getStaticPaths() {
+  return projectCategories.map((category) => ({ params: { category: categorySlug(category) }, props: { category } }));
+}
+const { category } = Astro.props;
+const projects = (await getProjects()).filter((project) => project.data.category === category);
+---
+<MainLayout title={category} description={`Projects in ${category}.`}>
+  <PageIntro eyebrow="Project archive" title={category} description="Browse projects in this category." />
+  <ProjectArchive projects={projects} category={category} />
+</MainLayout>

@@ -1,0 +1,24 @@
+---
+import ProfileLinks from './ProfileLinks.astro';
+import { profile } from '../data/profile';
+import { sitePath } from '../lib/paths';
+const year = new Date().getUTCFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-name">{profile.name}</p>
+      <p class="footer-copy">© {year} {profile.name}</p>
+    </div>
+    <div class="footer-right">
+      <nav aria-label="Footer navigation" class="footer-nav">
+        <a href={sitePath()}>Home</a>
+        <a href={sitePath('about/')}>About</a>
+        <a href={sitePath('projects/')}>Projects</a>
+        <a href={sitePath('achievements/')}>Achievements</a>
+        <a href={sitePath('cv/')}>CV</a>
+      </nav>
+      <ProfileLinks />
+    </div>
+  </div>
+</footer>

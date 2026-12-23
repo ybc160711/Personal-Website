@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+import ArchiveFilters from './ArchiveFilters.astro';
+import { projectCategories } from '../data/categories';
+interface Props { projects: CollectionEntry<'projects'>[]; category?: string; }
+const { projects, category } = Astro.props;
+---
+<div class="container archive-body">
+  <ArchiveFilters categories={projectCategories} active={category} />
+  {projects.length
+    ? <div class="project-grid">{projects.map((project) => <ProjectCard project={project} />)}</div>
+    : <p class="empty-state">No projects have been added to this category yet.</p>}
+</div>

@@ -1,0 +1,42 @@
+---
+// An orthographic projection of a smooth, sampled scalar field.
+type Point = [number, number];
+const project = (u: number, v: number, z = 0): Point => [
+  220 + (u - v) * 65,
+  197 + (u + v) * 25 - z * 104,
+];
+const height = (u: number, v: number) =>
+  0.96 * Math.exp(-1.45 * (u * u + v * v)) + 0.13 * Math.sin(2.4 * u) * Math.cos(1.7 * v);
+const pointString = (points: Point[]) => points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+const range = (n: number) => Array.from({ length: n }, (_, i) => -1.3 + i * 2.6 / (n - 1));
+const baseLines = range(14).flatMap((t) => [
+  pointString([project(t, -1.3), project(t, 1.3)]),
+  pointString([project(-1.3, t), project(1.3, t)]),
+]);
+const surfaceLines = range(27).flatMap((t) => [
+  pointString(range(55).map((v) => project(t, v, height(t, v)))),
+  pointString(range(55).map((u) => project(u, t, height(u, t)))),
+]);
+---
+<figure class="scientific-figure">
+  <svg viewBox="0 0 440 302" role="img" aria-labelledby="figure-title figure-desc" class="surface-plot">
+    <title id="figure-title">Computational surface</title>
+    <desc id="figure-desc">A wireframe plot of a smooth mathematical surface over a coordinate plane.</desc>
+    <g class="plot-grid">
+      {baseLines.map((points) => <polyline points={points} />)}
+    </g>
+    <g class="plot-surface">
+      {surfaceLines.map((points) => <polyline points={points} />)}
+    </g>
+    <g class="plot-axis">
+      <path d="M220 132 L220 42 M220 132 L400 201 M220 132 L40 201" />
+      <path d="m217 47 3-5 3 5 M393 196l7 5-8 0 M47 196l-7 5 8 0" />
+    </g>
+    <g class="plot-labels">
+      <text x="213" y="36">z</text>
+      <text x="406" y="207">x</text>
+      <text x="27" y="207">y</text>
+    </g>
+  </svg>
+  <figcaption><span>FIG. 01</span><span>Computational surface</span><span class="figure-formula">z = f(x, y)</span></figcaption>
+</figure>

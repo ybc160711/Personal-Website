@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { sitePath } from '../lib/paths';
+interface Props {
+  cover?: ImageMetadata;
+  path?: string;
+  alt?: string;
+  class?: string;
+  sizes?: string;
+}
+const { cover, path, alt = '', class: className, sizes = '100vw' } = Astro.props;
+const widths = cover ? [400, 800, 1200].filter((width) => width <= cover.width) : [];
+---
+{cover
+  ? <Image src={cover} alt={alt} format="webp" widths={widths.length ? widths : undefined} sizes={sizes} loading="lazy" decoding="async" class={className} />
+  : path && <img src={sitePath(path)} alt={alt} loading="lazy" decoding="async" class={className} />}

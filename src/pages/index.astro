@@ -1,0 +1,78 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import ScientificFigure from '../components/ScientificFigure.astro';
+import Arrow from '../components/Arrow.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import AchievementTimeline from '../components/AchievementTimeline.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import { profile } from '../data/profile';
+import { sitePath } from '../lib/paths';
+import { getProjects, getAchievements } from '../lib/content';
+
+const projects = (await getProjects()).filter((project) => project.data.featured).slice(0, 3);
+const allAchievements = await getAchievements();
+const featuredAchievements = allAchievements.filter((entry) => entry.data.featured);
+const achievements = (featuredAchievements.length ? featuredAchievements : allAchievements).slice(0, 3);
+---
+<MainLayout>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <p class="hero-kicker"><span aria-hidden="true"></span>Academic portfolio</p>
+        <h1 id="hero-title">{profile.name}</h1>
+        <p class="hero-tagline">{profile.tagline}</p>
+        <div class="hero-intro">
+          {profile.introduction.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <div class="hero-actions">
+          <a class="button button-primary" href={sitePath('projects/')}>Explore My Projects <Arrow /></a>
+          <a class="button button-secondary" href={sitePath('about/')}>About Me</a>
+        </div>
+      </div>
+      <ScientificFigure />
+    </div>
+  </section>
+
+  <section class="section about-preview" aria-labelledby="about-heading">
+    <div class="container about-grid">
+      <div>
+        <p class="eyebrow">Academic profile</p>
+        <h2 id="about-heading">About Me</h2>
+      </div>
+      <div class="about-copy">
+        <p>I study Chemical Engineering at {profile.university}, with a particular interest in the connections between engineering, mathematics and machine learning. This portfolio documents my academic interests, independent work and learning over time.</p>
+        <a class="text-link" href={sitePath('about/')}>More about me <Arrow /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-wash" aria-label="Featured projects">
+    <div class="container">
+      <SectionHeading title="Featured Projects" eyebrow="Selected work" link={sitePath('projects/')} linkLabel="All projects" />
+      {projects.length
+        ? <div class="project-grid">{projects.map((project) => <ProjectCard project={project} />)}</div>
+        : <p class="empty-state">No featured projects have been added yet.</p>}
+    </div>
+  </section>
+
+  <section class="section" aria-label="Selected achievements">
+    <div class="container">
+      <SectionHeading title="Selected Achievements" eyebrow="Milestones" link={sitePath('achievements/')} linkLabel="All achievements" />
+      <AchievementTimeline entries={achievements} />
+    </div>
+  </section>
+
+  <section class="section contact-section" aria-labelledby="contact-heading">
+    <div class="container contact-grid">
+      <div>
+        <p class="eyebrow">Get in touch</p>
+        <h2 id="contact-heading">Contact</h2>
+      </div>
+      <div class="contact-copy">
+        <p>I welcome academic and professional enquiries, including opportunities to discuss projects and research interests.</p>
+        <ProfileLinks />
+      </div>
+    </div>
+  </section>
+</MainLayout>
