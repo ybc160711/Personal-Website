@@ -22,10 +22,6 @@ const achievements = (await getAchievements()).filter((entry) => entry.data.feat
         <p class="hero-tagline">{profile.degree} · {profile.university}</p>
         <p class="hero-dates">{profile.studyDates}</p>
         <p class="hero-intro">I am interested in the connections between chemical engineering, mathematics, computational science and machine learning.</p>
-        <a class="hero-distinction" href={sitePath('portfolio/#achievements')}>
-          <span class="distinction-marker" aria-hidden="true">✦</span>
-          <span>2026 International Mathematical Olympiad <strong>Honourable Mention</strong></span>
-        </a>
         <div class="hero-actions">
           <a class="button button-primary" href={sitePath('portfolio/')}>Explore portfolio <Arrow /></a>
           <a class="button button-secondary" href={sitePath('#about')}>Academic background</a>
@@ -57,24 +53,6 @@ const achievements = (await getAchievements()).filter((entry) => entry.data.feat
             <span class="interest-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <h3>{interest.title}</h3>
             <p>{interest.description}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="skills-heading">
-    <div class="container">
-      <p class="eyebrow">Technical development</p>
-      <h2 id="skills-heading">Technical Skills</h2>
-      <div class="skill-grid">
-        {profile.skillGroups.map((group) => (
-          <article class="skill-card">
-            <h3>{group.name}</h3>
-            <p>{group.description}</p>
-            {group.skills.length > 0 && <ul class="skill-list">
-              {group.skills.map((skill) => <li>{skill}</li>)}
-            </ul>}
           </article>
         ))}
       </div>
