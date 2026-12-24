@@ -1,7 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { projectCategories, projectFormats, achievementCategories } from './data/categories';
+import { projectCategories, projectFormats, achievementCategories, projectStatuses, blogCategories } from './data/categories';
+
+const datedUpdate = z.object({
+  date: z.coerce.date(),
+  title: z.string().min(1),
+  summary: z.string().min(1),
+});
 
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
@@ -11,7 +17,22 @@ const projects = defineCollection({
     category: z.enum(projectCategories),
     format: z.enum(projectFormats),
     subjects: z.array(z.string()).default([]),
-    status: z.enum(['Ongoing', 'Completed']).optional(),
+    status: z.enum(projectStatuses).optional(),
+    period: z.string().optional(),
+    updated: z.coerce.date().optional(),
+    objective: z.string().optional(),
+    tools: z.array(z.string()).default([]),
+    nextSteps: z.array(z.string()).default([]),
+    updates: z.array(datedUpdate).default([]),
+    team: z.object({
+      objective: z.string().optional(),
+      sharedWork: z.string().optional(),
+      contributions: z.array(z.string()).default([]),
+      outcome: z.string().optional(),
+    }).optional(),
+    repository: z.object({ name: z.string().min(1), language: z.string().optional(), description: z.string().optional(), url: z.url() }).optional(),
+    materials: z.array(z.object({ title: z.string().min(1), href: z.string().min(1) })).default([]),
+    draft: z.boolean().default(false),
     cover: contentImage().optional(),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
@@ -36,4 +57,22 @@ const achievements = defineCollection({
   }),
 });
 
-export const collections = { projects, achievements };
+const blog = defineCollection({
+  loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string().min(1), description: z.string().min(1),
+    category: z.enum(blogCategories), published: z.coerce.date(),
+    updated: z.coerce.date().optional(), draft: z.boolean().default(true),
+    featured: z.boolean().default(false),
+  }),
+});
+
+const notes = defineCollection({
+  loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string().min(1), date: z.coerce.date(),
+    description: z.string().min(1), draft: z.boolean().default(true),
+  }),
+});
+
+export const collections = { projects, achievements, blog, notes };

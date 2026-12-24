@@ -4,6 +4,12 @@ description: "Participated in the competition, researching muon tomography in ge
 category: "Scientific Research / Competition"
 format: scientific
 subjects: ["Muon tomography", "Cosmic rays", "Semiconductors"]
+team:
+  objective: "Explore muon tomography in geological analysis and the effect of cosmic rays on semiconductor bit flips."
+  contributions:
+    - "Overall team coordination"
+    - "Research"
+    - "Experimental design"
 featured: true
 order: 3
 ---
@@ -11,9 +17,3 @@ order: 3
 ## Research objectives
 
 The team explored the application of muon tomography in geological analysis and the effect of cosmic rays on bit flips in semiconductors.
-
-## Personal contributions
-
-- Overall team coordination
-- Research
-- Experimental design

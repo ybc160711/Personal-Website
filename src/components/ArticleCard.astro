@@ -1,0 +1,16 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { sitePath, formatDate } from '../lib/paths';
+import { readingTime } from '../lib/content';
+import Arrow from './Arrow.astro';
+interface Props { article: CollectionEntry<'blog'>; }
+const { article } = Astro.props;
+const { title, description, category, published } = article.data;
+---
+<article class="article-card" data-blog-card data-category={category} data-search={`${title} ${description} ${category}`.toLowerCase()}>
+  <p class="card-category">{category}</p>
+  <h3><a href={sitePath(`blog/${article.id}/`)}>{title}</a></h3>
+  <p class="article-meta"><time datetime={published.toISOString()}>{formatDate(published)}</time> · {readingTime(article.body)} min read</p>
+  <p class="card-description">{description}</p>
+  <a class="text-link" href={sitePath(`blog/${article.id}/`)}>Read article <Arrow /></a>
+</article>

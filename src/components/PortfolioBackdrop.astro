@@ -213,6 +213,8 @@ const paths = [0, .38, .76].map((shift) =>
   .portfolio-grid > [data-portfolio-slide] { display: flex; min-width: 0; }
   .portfolio-grid > [data-portfolio-slide] .project-card { width: 100%; }
   @media (max-width: 760px) {
+    [data-reveal-pending] { transform: translateX(10px); }
+    [data-reveal-pending][data-slide-direction="left"] { transform: translateX(-10px); }
     [data-portfolio-scene] { padding-bottom: 145px; }
     .portfolio-intro .page-description { max-width: 100%; }
     .portfolio-project-heading { width: calc(100% - 40px); }

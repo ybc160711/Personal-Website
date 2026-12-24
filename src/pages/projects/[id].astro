@@ -8,7 +8,7 @@ import Prose from '../../components/Prose.astro';
 import Arrow from '../../components/Arrow.astro';
 import RedirectPage from '../../components/RedirectPage.astro';
 import { getProjects } from '../../lib/content';
-import { sitePath } from '../../lib/paths';
+import { sitePath, formatDate } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -31,19 +31,50 @@ const Content = rendered?.Content;
         <div class="portfolio-project-heading" data-portfolio-enter>
           <a class="text-link back-link" href={sitePath('portfolio/#projects')}><Arrow direction="left" /> All projects</a>
           <header class="article-header">
-        <p class="eyebrow">{project.data.category}{project.data.status && ` · ${project.data.status}`}</p>
+        <p class="eyebrow">{project.data.category}</p>
         <h1>{project.data.title}</h1>
         <p class="article-excerpt">{project.data.description}</p>
+        <p class="article-meta">{project.data.status || 'Status not recorded'}{project.data.period && ` · ${project.data.period}`}
+          {project.data.updated && <> · Updated {formatDate(project.data.updated)}</>}
+        </p>
         {project.data.subjects.length > 0 && <ul class="subject-list" aria-label="Subject areas">
           {project.data.subjects.map((subject) => <li>{subject}</li>)}
         </ul>}
-        {project.data.github && <a class="text-link" href={project.data.github}>GitHub repository <Arrow /></a>}
+        {(project.data.repository || project.data.github) && <a class="text-link" href={project.data.repository?.url || project.data.github}>
+          {project.data.repository?.name || 'GitHub repository'} <Arrow />
+        </a>}
           </header>
         </div>
       </div>
       <div class="reading-container portfolio-article-body" data-portfolio-slide>
       {(project.data.cover || project.data.image) && <ContentImage cover={project.data.cover} path={project.data.image} alt={project.data.imageAlt} class="article-cover" sizes="(max-width: 760px) 90vw, 760px" />}
+      {project.data.repository && <section class="detail-block"><h2>Repository</h2>
+        {project.data.repository.description && <p>{project.data.repository.description}</p>}
+        {project.data.repository.language && <p class="article-meta">Language · {project.data.repository.language}</p>}
+      </section>}
+      {project.data.objective && <section class="detail-block"><h2>Objective</h2><p>{project.data.objective}</p></section>}
+      {project.data.tools.length > 0 && <section class="detail-block"><h2>Tools and technologies</h2>
+        <ul class="subject-list">{project.data.tools.map((tool) => <li>{tool}</li>)}</ul>
+      </section>}
       <Prose><Content /></Prose>
+      {project.data.team && <section class="detail-block"><h2>Team and contributions</h2>
+        {project.data.team.objective && <><h3>Team objective</h3><p>{project.data.team.objective}</p></>}
+        {project.data.team.sharedWork && <><h3>Shared work</h3><p>{project.data.team.sharedWork}</p></>}
+        {project.data.team.contributions.length > 0 && <><h3>Personal contributions</h3><ul>{project.data.team.contributions.map((item) => <li>{item}</li>)}</ul></>}
+        {project.data.team.outcome && <><h3>Outcome</h3><p>{project.data.team.outcome}</p></>}
+      </section>}
+      {project.data.updates.length > 0 && <section class="detail-block"><h2>Progress updates</h2>
+        {[...project.data.updates].sort((a, b) => b.date.getTime() - a.date.getTime()).map((update) => <article class="progress-entry">
+          <p class="article-meta"><time datetime={update.date.toISOString()}>{formatDate(update.date)}</time></p>
+          <h3>{update.title}</h3><p>{update.summary}</p>
+        </article>)}
+      </section>}
+      {project.data.nextSteps.length > 0 && <section class="detail-block"><h2>Next objectives</h2>
+        <ul>{project.data.nextSteps.map((step) => <li>{step}</li>)}</ul>
+      </section>}
+      {project.data.materials.length > 0 && <section class="detail-block"><h2>Supporting materials</h2>
+        <ul>{project.data.materials.map((material) => <li><a class="text-link" href={material.href.startsWith('/') ? sitePath(material.href) : material.href}>{material.title}</a></li>)}</ul>
+      </section>}
       </div>
     </article>
   </MainLayout>

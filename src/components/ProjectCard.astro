@@ -4,8 +4,9 @@ import ContentImage from './ContentImage.astro';
 import ProjectIllustration from './ProjectIllustration.astro';
 import Arrow from './Arrow.astro';
 import { sitePath } from '../lib/paths';
-interface Props { project: CollectionEntry<'projects'>; }
-const { project } = Astro.props;
+interface Props { project: CollectionEntry<'projects'>; headingLevel?: 3 | 4; }
+const { project, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 4 ? 'h4' : 'h3';
 const { title, description, category, format, subjects, status, cover, image, imageAlt } = project.data;
 const href = sitePath(`projects/${project.id}/`);
 ---
@@ -16,8 +17,9 @@ const href = sitePath(`projects/${project.id}/`);
       : <ProjectIllustration format={format} />}
   </div>
   <div class="project-card-body">
-    <p class="card-category">{category}{status && ` · ${status}`}</p>
-    <h3><a href={href}>{title}</a></h3>
+    <p class="card-category">{category}</p>
+    <p class="project-status">{status || 'Status not recorded'}</p>
+    <Heading><a href={href}>{title}</a></Heading>
     <p class="card-description">{description}</p>
     {subjects.length > 0 && <ul class="subject-list" aria-label="Subject areas">
       {subjects.map((subject) => <li>{subject}</li>)}

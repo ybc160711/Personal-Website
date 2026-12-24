@@ -1,0 +1,81 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { sitePath } from '../../lib/paths';
+const points = [
+  [15,25,0],[22,40,0],[30,22,0],[35,43,0],[18,57,0],[43,30,0],
+  [57,70,1],[72,58,1],[80,78,1],[62,86,1],[85,65,1],[47,78,1],
+];
+const px = (x: number) => 35 + 3.1 * x;
+const py = (y: number) => 345 - 3.1 * y;
+---
+<MainLayout title="K-nearest neighbours" description="An interactive educational example of nearest-neighbour classification.">
+  <article class="reading-container article-page">
+    <a class="text-link back-link" href={sitePath('demos/')}>All demonstrations</a>
+    <header class="article-header">
+      <p class="eyebrow">Educational demonstration</p>
+      <h1>K-nearest neighbours</h1>
+      <p class="article-excerpt">A query is classified by the majority label among its nearest points. The example uses synthetic points in two dimensions.</p>
+    </header>
+    <div class="demo-panel" data-knn data-points={JSON.stringify(points)}>
+      <svg class="knn-plot" viewBox="0 0 380 380" role="img" aria-label="Two-dimensional classification plot. Use the controls below to move the query.">
+        {Array.from({ length: 6 }, (_, i) => <g class="plot-grid">
+          <path d={`M${px(i*20)} 35V345 M35 ${py(i*20)}H345`} />
+          <text x={px(i*20)} y="365" text-anchor="middle">{i*20}</text>
+          <text x="27" y={py(i*20)+4} text-anchor="end">{i*20}</text>
+        </g>)}
+        <g data-neighbour-lines></g>
+        {points.map(([x,y,label], i) => <circle data-point={i} class={label ? 'class-b' : 'class-a'} cx={px(x)} cy={py(y)} r="5.5" />)}
+        <path data-query class="query-point" d="M190 164l8 8-8 8-8-8Z" />
+      </svg>
+      <div class="demo-controls">
+        <p class="plot-legend"><span class="legend-a">● Class A</span> <span class="legend-b">● Class B</span> <span>◆ Query</span></p>
+        <div class="demo-control"><label for="knn-k">Neighbours (k)</label><output for="knn-k" data-value="k" aria-hidden="true">3</output><input id="knn-k" type="range" min="1" max="7" step="2" value="3" data-control="k" /></div>
+        <div class="demo-control"><label for="knn-x">Query x</label><output for="knn-x" data-value="x" aria-hidden="true">50</output><input id="knn-x" type="range" min="0" max="100" value="50" data-control="x" /></div>
+        <div class="demo-control"><label for="knn-y">Query y</label><output for="knn-y" data-value="y" aria-hidden="true">55</output><input id="knn-y" type="range" min="0" max="100" value="55" data-control="y" /></div>
+        <p class="demo-result" data-result aria-live="polite"></p>
+        <p class="article-meta">Select a point on the plot or use the sliders to move the query.</p>
+      </div>
+    </div>
+    <div class="prose"><h2>How it works</h2><p>Distances are calculated using the Euclidean distance between the query and each labelled point. Dashed lines connect the query to its selected neighbours. The odd values of k avoid a tied vote between the two classes.</p></div>
+  </article>
+</MainLayout>
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-knn]');
+  if (panel) {
+    const points: number[][] = JSON.parse(panel.dataset.points || '[]');
+    const plot = panel.querySelector<SVGSVGElement>('svg')!;
+    const controls = Object.fromEntries(['k','x','y'].map(key => [key, panel.querySelector<HTMLInputElement>(`[data-control="${key}"]`)!]));
+    const lines = panel.querySelector<SVGGElement>('[data-neighbour-lines]')!;
+    const query = panel.querySelector<SVGPathElement>('[data-query]')!;
+    const result = panel.querySelector<HTMLElement>('[data-result]')!;
+    const px = (x: number) => 35 + 3.1 * x;
+    const py = (y: number) => 345 - 3.1 * y;
+    function update() {
+      const k = +controls.k.value, x = +controls.x.value, y = +controls.y.value;
+      for (const key of ['k','x','y']) panel!.querySelector(`[data-value="${key}"]`)!.textContent = controls[key].value;
+      const nearest = points.map(([a,b,label], index) => ({ a,b,label,index,d: Math.hypot(a-x,b-y) }))
+        .sort((a,b) => a.d-b.d || a.index-b.index).slice(0,k);
+      lines.replaceChildren();
+      nearest.forEach(({a,b}) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        for (const [key, value] of Object.entries({x1:px(x),y1:py(y),x2:px(a),y2:py(b)})) line.setAttribute(key, String(value));
+        lines.append(line);
+      });
+      panel!.querySelectorAll('[data-point]').forEach((point, index) => point.classList.toggle('is-neighbour', nearest.some(n => n.index === index)));
+      query.setAttribute('transform', `translate(${px(x)-190} ${py(y)-172})`);
+      const a = nearest.filter(n => n.label === 0).length;
+      result.textContent = `Predicted class ${a > k-a ? 'A' : 'B'} · A: ${a}, B: ${k-a}`;
+    }
+    Object.values(controls).forEach(control => control.addEventListener('input', update));
+    plot.addEventListener('pointerdown', (event) => {
+      const matrix = plot.getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      const clamp = (n: number) => Math.round(Math.max(0, Math.min(100, n)));
+      controls.x.value = String(clamp((point.x-35)/3.1));
+      controls.y.value = String(clamp((345-point.y)/3.1));
+      update();
+    });
+    update();
+  }
+</script>

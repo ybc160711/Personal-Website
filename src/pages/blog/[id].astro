@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import MainLayout from '../../layouts/MainLayout.astro';
+import Prose from '../../components/Prose.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getArticles, readingTime } from '../../lib/content';
+import { sitePath, formatDate } from '../../lib/paths';
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article, index) => ({
+    params: { id: article.id },
+    props: { article, newer: articles[index - 1], older: articles[index + 1] },
+  }));
+}
+interface Props { article: CollectionEntry<'blog'>; newer?: CollectionEntry<'blog'>; older?: CollectionEntry<'blog'>; }
+const { article, newer, older } = Astro.props;
+const { Content } = await render(article);
+const { title, description, category, published, updated } = article.data;
+---
+<MainLayout title={title} description={description}>
+  <article class="reading-container article-page">
+    <a class="text-link back-link" href={sitePath('blog/')}><Arrow direction="left" /> All articles</a>
+    <header class="article-header">
+      <p class="eyebrow">{category}</p>
+      <h1>{title}</h1>
+      <p class="article-excerpt">{description}</p>
+      <p class="article-meta"><time datetime={published.toISOString()}>Published {formatDate(published)}</time>
+        {updated && <> · <time datetime={updated.toISOString()}>Updated {formatDate(updated)}</time></>}
+        {' · '}{readingTime(article.body)} min read
+      </p>
+    </header>
+    <Prose><Content /></Prose>
+    {(newer || older) && <nav class="article-navigation" aria-label="Adjacent articles">
+      {newer && <a class="text-link" href={sitePath(`blog/${newer.id}/`)}>Newer: {newer.data.title}</a>}
+      {older && <a class="text-link" href={sitePath(`blog/${older.id}/`)}>Older: {older.data.title}</a>}
+    </nav>}
+  </article>
+</MainLayout>

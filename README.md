@@ -1,51 +1,73 @@
 # Yebum Choi — Academic Portfolio
 
-A static Astro portfolio for academic work, interests and experience. The main pages are Home, Portfolio and CV, with individual project pages generated from Markdown. The site has no blog, visitor forms, accounts, browser data storage or database.
+A static Astro portfolio for academic work, writing and experience. Markdown collections generate project, blog and optional notebook pages. The site has no visitor accounts, forms, browser storage or database. The interactive demonstration runs entirely in the browser.
 
-## Run locally
+## Local development
 
-Use Node.js 24 and install the locked dependencies.
+Use Node.js 24 and the locked dependencies.
 
 ```sh
 npm ci
 npm run dev
-```
-
-Check types, build the production site and verify local links and assets.
-
-```sh
 npm run check
 npm run build
 npm run check:build
-npm run preview
 ```
 
-The generated site is in `dist/`. To test the GitHub project path locally on macOS or Linux, use the same environment variables for the build and link check.
+To verify the GitHub Pages project subpath locally
 
 ```sh
 SITE_URL=https://ybc160711.github.io BASE_PATH=/Personal-Website npm run build
 BASE_PATH=/Personal-Website npm run check:build
 ```
 
-## Edit content
+## Publish a blog article
 
-- Edit `src/data/profile.ts` for the profile, contact links and research interests.
-- Edit `src/data/experience.ts` for leadership and experience.
-- Copy `templates/project.md` into `src/content/projects/` with a descriptive filename. Each entry generates a project page and appears in the portfolio. Set `featured: true` to include it on the homepage. Lower `order` values appear first. Add `status: Ongoing` or `status: Completed` when known.
-- Choose a category and format from `src/data/categories.ts`. Use the Markdown body for sections appropriate to the work. Mathematical notation is supported. Add verified findings only when available.
-- Copy `templates/achievement.md` into `src/content/achievements/` to add an achievement. Set `featured: true` for homepage consideration.
-- Add a cover beside a project entry using `cover` and `imageAlt`, or reference a file in `public/images/` using `image` and `imageAlt`.
+1. Copy `templates/blog.md` to `src/content/blog/your-article.md`.
+2. Replace the sample title, description, category and publication date. Categories live in `src/data/categories.ts`.
+3. Write the article in Markdown. Use `$...$` for inline mathematics and double dollar signs for display equations. Fenced code blocks, tables and images are supported. Add image descriptions and captions where appropriate.
+4. Set `draft: false` when the article is ready. Optionally add an `updated` date.
+5. Run the checks and commit the file. The blog index, search, filters and article navigation are generated automatically.
 
-The content schema validates entries during the build. The previous About, Projects and Achievements URLs lead to the relevant new sections.
+The files named `_template.md` are unpublished examples. Draft articles never receive public routes. Reading times use an estimate of 220 words per minute.
 
-## CV files
+## Add a project
 
-The CV page embeds the revised PDF at `public/documents/Yebum_Choi_Overleaf_CV.pdf`. The phone number has been removed and the section rules sit beside the headings. The separate `cv-preview.pdf` and `cv-preview.jpg` are retained in the repository and are not displayed on the CV page.
+1. Copy `templates/project.md` into `src/content/projects/your-project.md`.
+2. Record the actual objective, category, format, subjects and status. Supported statuses are Exploring, Learning, Developing, Completed and Paused. Existing Ongoing entries remain supported.
+3. Add the methods and verified results in the Markdown body. For team work, use the optional `team` fields to separate the team objective, shared work and personal contributions.
+4. Add genuine repository metadata or supporting materials only when available. Local material paths can use `/documents/file.pdf` relative to the site's base path. Use `cover` with `imageAlt` for an image alongside the Markdown file.
+5. Set `draft: false` when ready. Set `featured: true` for homepage consideration. Lower `order` values appear first.
 
-Replace the original file when updating the CV, keeping its filename or updating `cvFile` in `src/data/profile.ts`.
+Five planning entries in `src/content/projects/drafts/` are unpublished. Replace their placeholder text with confirmed information and move them into the main project folder before publishing. Their topics and statuses are planning suggestions, not claims of completed work.
+
+### Record progress
+
+Add dated entries to the project's `updates` frontmatter using this format.
+
+```yaml
+updates:
+  - date: YYYY-MM-DD
+    title: "What changed"
+    summary: "What was actually studied, tried or implemented."
+``` Updates appear newest first. Use `nextSteps` for planned work and `updated` for the latest project revision date. Omit unknown information.
+
+## Notebook and demonstrations
+
+The optional notebook uses `templates/note.md` and `src/content/notes/`. Draft notes do not receive website routes until `draft: false` is set. Files in a public repository remain publicly visible. Published notes appear at `/notebook/`, separately from project and blog content. Link the notebook from navigation when there is material to share.
+
+The separate `/demos/` area contains an educational K-nearest-neighbours example using synthetic data. Add future demonstrations as static Astro pages in `src/pages/demos/` and link them from the demonstration index.
+
+## Profile and CV
+
+Edit `src/data/profile.ts` for the profile and contact links, and `src/data/experience.ts` for experience. The CV page embeds the existing `public/documents/Yebum_Choi_Overleaf_CV.pdf`. This update leaves the PDF unchanged.
 
 ## GitHub Pages
 
-The existing `.github/workflows/deploy.yml` checks pushes and pull requests. To publish, select **GitHub Actions** in **Settings → Pages**, then open **Actions → Build and deploy portfolio → Run workflow** and select `main`. A successful deploy job shows the published URL.
+The `.github/workflows/deploy.yml` workflow checks pushes and pull requests. To publish, select **GitHub Actions** in **Settings → Pages**, then run **Actions → Build and deploy portfolio → Run workflow** on `main`. A successful deploy job shows the live URL. The workflow derives the repository base path automatically. For a configured custom domain, set the Actions variable `SITE_URL` to its origin, such as `https://yebumchoi.com`, and set `BASE_PATH` only if a subpath is needed.
 
-The workflow calculates the default GitHub Pages origin and repository base path. For a configured custom domain, set the Actions variable `SITE_URL` to its origin, such as `https://yebumchoi.com`. Set `BASE_PATH` only if a subpath is required. The Pages custom domain and DNS must also be configured in GitHub and with the domain provider.
+## Implementation and review notes
+
+New pages include About, Contact, Blog and article routes, the optional notebook, and the demonstration index and KNN page. The new ArticleCard component is used for blog listings. See `docs/implementation.md` for the file list and review notes. Existing navigation, homepage, portfolio, project detail, content schemas, styles and templates were extended. Previous project and achievement URLs remain available.
+
+The original mathematical report PDFs were unavailable. The project pages retain their existing descriptions and add introductory mathematical context. Supply the reports, methods, results and dates if you want fuller presentations. Current projects without recorded statuses are labelled accordingly.

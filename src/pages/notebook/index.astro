@@ -1,0 +1,17 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { getNotes } from '../../lib/content';
+import { sitePath, formatDate } from '../../lib/paths';
+const notes = await getNotes();
+---
+<MainLayout title="Research notebook" description="Informal notes on questions and investigations.">
+  <PageIntro eyebrow="Working notes" title="Research notebook" description="Informal observations and questions, separate from completed projects." />
+  <div class="container archive-body">
+    {notes.length ? <div class="article-grid">{notes.map((note) => <article class="article-card">
+      <p class="article-meta">{formatDate(note.data.date)}</p>
+      <h2><a href={sitePath(`notebook/${note.id}/`)}>{note.data.title}</a></h2>
+      <p>{note.data.description}</p>
+    </article>)}</div> : <p class="empty-state">No notes have been published yet.</p>}
+  </div>
+</MainLayout>

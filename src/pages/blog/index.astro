@@ -1,0 +1,55 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getArticles } from '../../lib/content';
+import { blogCategories } from '../../data/categories';
+const articles = await getArticles();
+---
+<MainLayout title="Blog" description="Notes on mathematics, AI, engineering and academic learning.">
+  <PageIntro eyebrow="Writing" title="Blog" description="Articles and reflections on mathematics, artificial intelligence and computational science." />
+  <div class="container archive-body" data-blog-browser>
+    <div class="blog-controls" hidden>
+      <label class="search-label">Search articles <input type="search" data-blog-search placeholder="Search title or description" /></label>
+      <div class="filter-group" role="group" aria-label="Filter by category">
+        <button type="button" data-category-filter="" aria-pressed="true">All categories</button>
+        {blogCategories.map((category) => <button type="button" data-category-filter={category} aria-pressed="false">{category}</button>)}
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-blog-count></p>
+    {articles.length ? (
+      <div class="article-grid">{articles.map((article) => <ArticleCard article={article} />)}</div>
+    ) : <p class="empty-state">No articles have been published yet.</p>}
+    <p class="empty-state" data-no-results hidden>No articles match your search and category.</p>
+  </div>
+</MainLayout>
+<script>
+  const browser = document.querySelector<HTMLElement>('[data-blog-browser]');
+  if (browser) {
+    const controls = browser.querySelector<HTMLElement>('.blog-controls');
+    const search = browser.querySelector<HTMLInputElement>('[data-blog-search]');
+    const buttons = [...browser.querySelectorAll<HTMLButtonElement>('[data-category-filter]')];
+    const cards = [...browser.querySelectorAll<HTMLElement>('[data-blog-card]')];
+    const empty = browser.querySelector<HTMLElement>('[data-no-results]');
+    const count = browser.querySelector<HTMLElement>('[data-blog-count]');
+    let category = '';
+    function filter() {
+      const query = search?.value.trim().toLowerCase() || '';
+      let visible = 0;
+      cards.forEach((card) => {
+        const match = (!category || card.dataset.category === category) && (!query || card.dataset.search?.includes(query));
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      if (empty) empty.hidden = visible > 0 || !cards.length;
+      if (count) count.textContent = `${visible} articles shown`;
+    }
+    if (controls && cards.length) controls.hidden = false;
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      category = button.dataset.categoryFilter || '';
+      buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      filter();
+    }));
+    search?.addEventListener('input', filter);
+  }
+</script>

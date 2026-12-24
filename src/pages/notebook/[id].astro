@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import MainLayout from '../../layouts/MainLayout.astro';
+import Prose from '../../components/Prose.astro';
+import { getNotes } from '../../lib/content';
+import { sitePath, formatDate } from '../../lib/paths';
+export async function getStaticPaths() {
+  return (await getNotes()).map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+interface Props { note: CollectionEntry<'notes'>; }
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+<MainLayout title={note.data.title} description={note.data.description}>
+  <article class="reading-container article-page">
+    <a class="text-link back-link" href={sitePath('notebook/')}>All notes</a>
+    <header class="article-header">
+      <p class="eyebrow">Informal research note</p>
+      <h1>{note.data.title}</h1>
+      <p class="article-meta">{formatDate(note.data.date)}</p>
+    </header>
+    <Prose><Content /></Prose>
+  </article>
+</MainLayout>

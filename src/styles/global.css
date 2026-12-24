@@ -295,3 +295,60 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   .container { width: 100%; }
   .detail-section { break-inside: avoid; }
 }
+
+/* Shared editorial layouts */
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+.about-page, .contact-page { padding-block: clamp(38px, 5vw, 72px); }
+.about-page .portfolio-section > h2 { margin-bottom: 20px; }
+.contact-page { max-width: 760px; }
+.contact-page .profile-links { margin-top: 18px; }
+.project-group { margin-top: 28px; scroll-margin-top: 20px; }
+.project-group > h3 { font-family: var(--serif); font-size: clamp(1.45rem, 2.4vw, 2rem); font-weight: 400; margin-bottom: 14px; }
+.project-status { margin-top: 5px; font-size: .78rem; color: var(--muted); }
+.section-copy { margin: 0 0 10px; color: var(--muted); }
+.detail-block { margin-block: 26px; }
+.detail-block h2, .prose h2 { font-size: clamp(1.65rem, 3vw, 2rem); }
+.detail-block h3 { margin-top: 14px; font-size: 1.05rem; }
+.detail-block p, .detail-block ul { margin-top: 6px; }
+.detail-block ul { list-style: disc; padding-left: 1.5em; }
+.detail-block .subject-list { list-style: none; padding: 0; }
+.progress-entry { border-top: 1px solid var(--border); padding-block: 12px; }
+.article-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.article-card { border: 1px solid var(--border); padding: clamp(16px, 2.5vw, 26px); background: white; min-width: 0; }
+.article-card h2, .article-card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin-top: 5px; overflow-wrap: anywhere; }
+.article-card h2 a:hover, .article-card h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.article-meta { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+.article-card .text-link { margin-top: 12px; }
+.blog-controls { display: grid; gap: 16px; margin-bottom: 25px; }
+.search-label { display: grid; gap: 5px; max-width: 380px; color: var(--navy); font-size: .9rem; font-weight: 600; }
+.search-label input { border: 1px solid var(--border); background: white; padding: 9px 12px; font: inherit; }
+.filter-group, .article-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-group button { border: 1px solid var(--border); background: white; color: var(--navy); padding: 7px 11px; font: inherit; font-size: .82rem; cursor: pointer; }
+.filter-group button[aria-pressed="true"] { background: var(--navy); color: white; border-color: var(--navy); }
+.article-navigation { border-top: 1px solid var(--border); margin-top: 36px; padding-top: 18px; justify-content: space-between; }
+.prose figure img { width: auto; }
+.prose figcaption { color: var(--muted); font-size: .86rem; }
+.demo-panel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(160px, .75fr); gap: 18px; align-items: center; border: 1px solid var(--border); padding: clamp(12px, 2vw, 22px); margin-bottom: 30px; background: var(--wash); }
+.knn-plot { width: 100%; background: white; border: 1px solid var(--border); touch-action: manipulation; }
+.plot-grid path { fill: none; stroke: #dce3eb; stroke-width: 1; }
+.plot-grid text { font: 11px var(--sans); fill: var(--muted); }
+.class-a, .class-b { stroke: white; stroke-width: 1.5; }
+.class-a { fill: #426b96; }
+.class-b { fill: #32766e; }
+.is-neighbour { stroke: var(--navy); stroke-width: 2.5; }
+.query-point { fill: #a45b28; stroke: white; stroke-width: 1.5; }
+[data-neighbour-lines] line { stroke: #69798a; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.demo-controls { display: grid; gap: 12px; }
+.demo-control { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; color: var(--navy); font-size: .9rem; }
+.demo-controls input { grid-column: 1 / -1; width: 100%; accent-color: var(--navy); }
+.plot-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .8rem; }
+.legend-a { color: #426b96; }.legend-b { color: #32766e; }
+.demo-result { font-weight: 600; color: var(--navy); }
+@media (max-width: 760px) {
+  .demo-panel { grid-template-columns: 1fr; }
+  .article-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.project-card h4 { color: var(--navy); font-family: var(--serif); font-weight: 400; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; margin-top: 7px; }
+.project-card h4 a:hover { text-decoration: underline; text-underline-offset: 4px; }

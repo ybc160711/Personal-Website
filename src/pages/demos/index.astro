@@ -1,0 +1,16 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { sitePath } from '../../lib/paths';
+---
+<MainLayout title="Interactive demonstrations" description="Educational demonstrations of mathematical and computational concepts.">
+  <PageIntro eyebrow="Learning resources" title="Interactive demonstrations" description="Small educational models for exploring mathematical ideas." />
+  <div class="container archive-body">
+    <article class="article-card">
+      <p class="card-category">Machine learning</p>
+      <h2><a href={sitePath('demos/knn/')}>K-nearest neighbours</a></h2>
+      <p>Explore how nearby labelled points determine a classification.</p>
+      <a class="text-link" href={sitePath('demos/knn/')}>Open demonstration</a>
+    </article>
+  </div>
+</MainLayout>

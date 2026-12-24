@@ -5,12 +5,17 @@ import Arrow from '../components/Arrow.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import AchievementTimeline from '../components/AchievementTimeline.astro';
+import ArticleCard from '../components/ArticleCard.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import { profile } from '../data/profile';
 import { sitePath } from '../lib/paths';
-import { getProjects, getAchievements } from '../lib/content';
+import { getProjects, getAchievements, getArticles } from '../lib/content';
 
-const projects = (await getProjects()).filter((project) => project.data.featured).slice(0, 3);
+const allProjects = await getProjects();
+const projects = allProjects.filter((project) => project.data.featured && project.data.format !== 'mathematical').slice(0, 3);
+const mathematics = allProjects.filter((project) => project.data.format === 'mathematical').slice(0, 2);
+const ongoing = allProjects.filter((project) => ['Exploring', 'Learning', 'Developing', 'Ongoing'].includes(project.data.status || '')).slice(0, 3);
+const articles = (await getArticles()).slice(0, 3);
 const achievements = (await getAchievements()).filter((entry) => entry.data.featured).slice(0, 3);
 ---
 <MainLayout>
@@ -22,7 +27,7 @@ const achievements = (await getAchievements()).filter((entry) => entry.data.feat
         <h1 id="hero-title">{profile.name}</h1>
         <p class="hero-tagline">{profile.degree} · {profile.university}</p>
         <p class="hero-dates">{profile.studyDates}</p>
-        <p class="hero-intro">I am interested in the connections between chemical engineering, mathematics, computational science and machine learning.</p>
+        <p class="hero-intro">I am a Chemical Engineering student at Imperial College London, interested in mathematics, artificial intelligence and scientific computing. I explore how computational methods can contribute to scientific and engineering research.</p>
         <div class="hero-actions">
           <a class="button button-primary" href={sitePath('portfolio/')}>Explore portfolio <Arrow /></a>
           <a class="button button-secondary" href={sitePath('#about')}>Academic background</a>
@@ -66,6 +71,27 @@ const achievements = (await getAchievements()).filter((entry) => entry.data.feat
     </div>
   </section>
 
+  {mathematics.length > 0 && <section class="section" aria-label="Featured mathematical work">
+    <div class="container">
+      <SectionHeading title="Mathematical Work" eyebrow="Independent reports" link={sitePath('portfolio/#mathematics')} linkLabel="Explore mathematics" />
+      <div class="project-grid featured-grid">{mathematics.map((project) => <ProjectCard project={project} />)}</div>
+    </div>
+  </section>}
+
+  <section class="section section-wash" aria-label="Recent writing">
+    <div class="container">
+      <SectionHeading title="Recent Writing" eyebrow="Blog" link={sitePath('blog/')} linkLabel="Visit blog" />
+      {articles.length ? <div class="article-grid">{articles.map((article) => <ArticleCard article={article} />)}</div> : <p class="empty-state">No articles have been published yet.</p>}
+    </div>
+  </section>
+
+  {ongoing.length > 0 && <section class="section" aria-label="Ongoing projects">
+    <div class="container">
+      <SectionHeading title="Ongoing Projects" eyebrow="Current work" link={sitePath('portfolio/#projects')} linkLabel="All projects" />
+      <div class="project-grid featured-grid">{ongoing.map((project) => <ProjectCard project={project} />)}</div>
+    </div>
+  </section>}
+
   <section class="section" aria-label="Selected achievements">
     <div class="container">
       <SectionHeading title="Selected Achievements" eyebrow="Milestones" link={sitePath('portfolio/#achievements')} linkLabel="All achievements" />
@@ -73,7 +99,7 @@ const achievements = (await getAchievements()).filter((entry) => entry.data.feat
     </div>
   </section>
 
-  <section class="section contact-section" aria-labelledby="contact-heading">
+  <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
     <div class="container contact-grid">
       <div>
         <p class="eyebrow">Get in touch</p>
