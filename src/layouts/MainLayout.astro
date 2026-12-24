@@ -38,3 +38,57 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Footer />
   </body>
 </html>
+
+<script>
+  // A short, decorative wavefront follows pointer clicks without changing their behaviour.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function wavefront(radius: number, amplitude: number, lobes: number) {
+    return Array.from({ length: 121 }, (_, i) => {
+      const angle = i / 120 * Math.PI * 2;
+      const r = radius + amplitude * Math.sin(lobes * angle);
+      return `${i ? 'L' : 'M'}${(r * Math.cos(angle)).toFixed(2)} ${(r * Math.sin(angle)).toFixed(2)}`;
+    }).join(' ') + ' Z';
+  }
+  const rings = [wavefront(31, 2.5, 8), wavefront(21, 1.6, 6)];
+  document.addEventListener('click', (event) => {
+    if (reducedMotion.matches || event.detail === 0 || !Element.prototype.animate) return;
+    const effect = document.createElementNS(svgNS, 'svg');
+    effect.setAttribute('viewBox', '-50 -50 100 100');
+    effect.setAttribute('aria-hidden', 'true');
+    Object.assign(effect.style, {
+      position: 'fixed', left: `${event.clientX}px`, top: `${event.clientY}px`,
+      width: '100px', height: '100px', transform: 'translate(-50%, -50%)',
+      pointerEvents: 'none', zIndex: '9999', overflow: 'visible',
+    });
+    const group = document.createElementNS(svgNS, 'g');
+    group.setAttribute('fill', 'none');
+    group.setAttribute('stroke', '#426b96');
+    group.setAttribute('stroke-width', '1.6');
+    rings.forEach((path, index) => {
+      const ring = document.createElementNS(svgNS, 'path');
+      ring.setAttribute('d', path);
+      if (index) {
+        ring.setAttribute('stroke', '#45858d');
+        ring.setAttribute('opacity', '.75');
+      }
+      group.append(ring);
+    });
+    for (let i = 0; i < 4; i++) {
+      const dot = document.createElementNS(svgNS, 'circle');
+      const angle = i * Math.PI / 2 + Math.PI / 4;
+      dot.setAttribute('cx', String(40 * Math.cos(angle)));
+      dot.setAttribute('cy', String(40 * Math.sin(angle)));
+      dot.setAttribute('r', '2');
+      dot.setAttribute('fill', '#426b96');
+      group.append(dot);
+    }
+    effect.append(group);
+    document.body.append(effect);
+    const animation = group.animate([
+      { transform: 'scale(.2) rotate(-12deg)', opacity: .9 },
+      { transform: 'scale(1.05) rotate(5deg)', opacity: 0 },
+    ], { duration: 650, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'forwards' });
+    animation.finished.then(() => effect.remove(), () => effect.remove());
+  });
+</script>
