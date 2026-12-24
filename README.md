@@ -40,7 +40,7 @@ The content schema validates entries during the build. The previous About, Proje
 
 ## CV files
 
-The CV page embeds the original PDF at `public/documents/Yebum_Choi_Overleaf_CV.pdf`. The original contains a phone number and previous schooling, which are visible in the public viewer. The file remains unchanged. The separate `cv-preview.pdf` and `cv-preview.jpg` are retained in the repository and are not displayed on the CV page.
+The CV page embeds the revised PDF at `public/documents/Yebum_Choi_Overleaf_CV.pdf`. The phone number has been removed and the section rules sit beside the headings. The separate `cv-preview.pdf` and `cv-preview.jpg` are retained in the repository and are not displayed on the CV page.
 
 Replace the original file when updating the CV, keeping its filename or updating `cvFile` in `src/data/profile.ts`.
 
