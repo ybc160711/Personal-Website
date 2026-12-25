@@ -4,7 +4,7 @@ import { profile } from '../data/profile';
 import { sitePath } from '../lib/paths';
 const year = new Date().getUTCFullYear();
 ---
-<footer class="site-footer">
+<footer class="site-footer" id="contact">
   <div class="container footer-inner">
     <div>
       <p class="footer-name">{profile.name}</p>
@@ -17,8 +17,9 @@ const year = new Date().getUTCFullYear();
         <a href={sitePath('portfolio/')}>Portfolio</a>
         <a href={sitePath('blog/')}>Blog</a>
         <a href={sitePath('cv/')}>CV</a>
-        <a href={sitePath('contact/')}>Contact</a>
+        <a href={sitePath('#contact')}>Contact</a>
       </nav>
+      <p class="footer-message">I welcome academic and professional enquiries about projects, research interests and opportunities to collaborate.</p>
       <ProfileLinks />
     </div>
   </div>

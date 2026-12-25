@@ -68,6 +68,6 @@ The `.github/workflows/deploy.yml` workflow checks pushes and pull requests. To 
 
 ## Implementation and review notes
 
-New pages include About, Contact, Blog and article routes, the optional notebook, and the demonstration index and KNN page. The new ArticleCard component is used for blog listings. See `docs/implementation.md` for the file list and review notes. Existing navigation, homepage, portfolio, project detail, content schemas, styles and templates were extended. Previous project and achievement URLs remain available.
+New pages include About, Blog and article routes, the optional notebook, and the demonstration index and KNN page. The Contact page has been removed; the contact invitation and links are in the footer on every page. The new ArticleCard component is used for blog listings. See `docs/implementation.md` for the file list and review notes. Existing navigation, homepage, portfolio, project detail, content schemas, styles and templates were extended. Previous project and achievement URLs remain available.
 
-The original mathematical report PDFs were unavailable. The project pages retain their existing descriptions and add introductory mathematical context. Supply the reports, methods, results and dates if you want fuller presentations. Current projects without recorded statuses are labelled accordingly.
+The original mathematical report PDFs were unavailable. The project pages retain their existing descriptions and add introductory mathematical context. Supply the reports, methods, results and dates if you want fuller presentations. All published projects are marked complete; unpublished planning entries remain drafts.

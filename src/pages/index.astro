@@ -6,7 +6,6 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import AchievementTimeline from '../components/AchievementTimeline.astro';
 import ArticleCard from '../components/ArticleCard.astro';
-import ProfileLinks from '../components/ProfileLinks.astro';
 import { profile } from '../data/profile';
 import { sitePath } from '../lib/paths';
 import { getProjects, getAchievements, getArticles } from '../lib/content';
@@ -99,18 +98,6 @@ const achievements = (await getAchievements()).filter((entry) => entry.data.feat
     </div>
   </section>
 
-  <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
-    <div class="container contact-grid">
-      <div>
-        <p class="eyebrow">Get in touch</p>
-        <h2 id="contact-heading">Contact</h2>
-      </div>
-      <div class="contact-copy">
-        <p>I welcome academic and professional enquiries about projects, research interests and opportunities to collaborate.</p>
-        <ProfileLinks />
-      </div>
-    </div>
-  </section>
 </MainLayout>
 
 <style>
