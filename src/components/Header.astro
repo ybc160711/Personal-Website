@@ -9,7 +9,6 @@ const items = [
   { label: 'Portfolio', path: 'portfolio/' },
   { label: 'Blog', path: 'blog/' },
   { label: 'CV', path: 'cv/' },
-  { label: 'Contact', path: '#contact' },
 ];
 const active = (path: string) => isCurrentSection(Astro.url.pathname, path)
   || (path === 'portfolio/' && (isCurrentSection(Astro.url.pathname, 'projects/') || isCurrentSection(Astro.url.pathname, 'demos/')));

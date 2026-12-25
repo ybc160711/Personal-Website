@@ -1,6 +1,7 @@
 ---
-// The SVG keeps the orbital curves visible when JavaScript is unavailable.
-const paths = [0, .38, .76].map((shift) =>
+interface Props { variant?: 'orbit' | 'wave' | 'field' | 'lattice'; }
+const { variant = 'orbit' } = Astro.props;
+const orbitPaths = [0, .38, .76].map((shift) =>
   Array.from({ length: 181 }, (_, i) => {
     const t = i / 180 * Math.PI * 2;
     const x = 250 + 185 * Math.sin(3 * t + .5 + shift);
@@ -8,10 +9,37 @@ const paths = [0, .38, .76].map((shift) =>
     return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join(' ') + ' Z'
 );
+const wavePaths = [0, 1, 2].map((curve) =>
+  Array.from({ length: 121 }, (_, i) => {
+    const x = i / 120 * 500;
+    const y = 110 + (25 + curve * 7) * Math.sin(x * .027 + curve * .92);
+    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ')
+);
+const fieldVectors = Array.from({ length: 28 }, (_, i) => {
+  const x = 54 + (i % 7) * 65;
+  const y = 34 + Math.floor(i / 7) * 50;
+  const angle = Math.atan2(110 - y, 250 - x) + .25;
+  return { x1: x, y1: y, x2: x + 17 * Math.cos(angle), y2: y + 17 * Math.sin(angle) };
+});
+const latticePaths = [
+  ...Array.from({ length: 5 }, (_, row) => `M48 ${26 + row * 42} H452`),
+  ...Array.from({ length: 9 }, (_, column) => `M${50 + column * 50} 24 V196`),
+];
+const latticeNodes = Array.from({ length: 45 }, (_, i) => ({
+  x: 50 + (i % 9) * 50,
+  y: 26 + Math.floor(i / 9) * 42,
+}));
 ---
-<div class="portfolio-backdrop" data-portfolio-backdrop aria-hidden="true">
+<div class="portfolio-backdrop" data-portfolio-backdrop data-backdrop-variant={variant} aria-hidden="true">
   <svg class="orbit-fallback" viewBox="0 0 500 220">
-    {paths.map((path, i) => <path d={path} class={`orbit-${i}`} />)}
+    {variant === 'orbit' && orbitPaths.map((path, i) => <path d={path} class={`orbit-${i}`} />)}
+    {variant === 'wave' && wavePaths.map((path, i) => <path d={path} class={`orbit-${i}`} />)}
+    {variant === 'field' && fieldVectors.map((line, i) => <line x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} class={`orbit-${i % 3}`} />)}
+    {variant === 'lattice' && <>
+      {latticePaths.map((path, i) => <path d={path} class={`orbit-${i % 3}`} />)}
+      {latticeNodes.map((node, i) => <circle cx={node.x} cy={node.y} r={i % 4 === 0 ? 2.8 : 1.8} class={`orbit-${i % 3}`} />)}
+    </>}
   </svg>
   <canvas></canvas>
 </div>
@@ -27,6 +55,16 @@ const paths = [0, .38, .76].map((shift) =>
     background-image: linear-gradient(#799ab51a 1px, transparent 1px),
       linear-gradient(90deg, #799ab51a 1px, transparent 1px);
     background-size: 24px 24px;
+  }
+  .portfolio-backdrop[data-backdrop-variant="wave"] { background-size: 32px 32px; }
+  .portfolio-backdrop[data-backdrop-variant="field"] {
+    background-image: radial-gradient(#799ab52b 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .portfolio-backdrop[data-backdrop-variant="lattice"] {
+    background-image: linear-gradient(45deg, #799ab51a 1px, transparent 1px),
+      linear-gradient(-45deg, #799ab51a 1px, transparent 1px);
+    background-size: 34px 34px;
   }
   canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   canvas { opacity: 0; }
@@ -53,7 +91,14 @@ const paths = [0, .38, .76].map((shift) =>
     let phase = .5, last = 0, frame = 0, visible = true;
     let pointer: [number, number] | null = null;
     let ripple: { x: number; y: number; time: number } | null = null;
-    const colours = ['#426b96', '#558fa0', '#789db4'];
+    const variant = field.dataset.backdropVariant || 'orbit';
+    const palettes: Record<string, string[]> = {
+      orbit: ['#426b96', '#558fa0', '#789db4'],
+      wave: ['#236c86', '#408f9b', '#78a9ad'],
+      field: ['#355c91', '#627fa8', '#91a5bd'],
+      lattice: ['#536a9d', '#688da5', '#94a6bf'],
+    };
+    const colours = palettes[variant] || palettes.orbit;
 
     function draw(now: number) {
       if (!width || !height) return;
@@ -65,39 +110,104 @@ const paths = [0, .38, .76].map((shift) =>
       ctx!.scale(scale, scale);
       const age = ripple ? (now - ripple.time) / 1000 : 0;
       if (ripple && age > 1.4) ripple = null;
-      for (let curve = 0; curve < 3; curve++) {
-        const points: [number, number][] = [];
-        for (let i = 0; i <= 180; i++) {
-          const t = i / 180 * Math.PI * 2;
-          let x = 250 + 185 * Math.sin(3 * t + phase + curve * .38);
-          let y = 110 + 72 * Math.sin(2 * t + .18 * Math.sin(phase));
+      if (variant === 'wave') {
+        for (let curve = 0; curve < 3; curve++) {
+          ctx!.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const x = i / 140 * 500;
+            let y = 110 + (25 + curve * 7) * Math.sin(x * .027 + phase * (1 + curve * .12) + curve * .92);
+            if (pointer && !motion.matches) {
+              y += (pointer[1] - y) * .22 * Math.exp(-Math.pow((x - pointer[0]) / 48, 2));
+            }
+            if (ripple && !motion.matches) {
+              const front = age * 105;
+              y += 14 * Math.exp(-Math.pow((x - ripple.x - front) / 19, 2)) * Math.exp(-Math.pow((y - ripple.y) / 76, 2)) * (1 - age / 1.4);
+            }
+            i ? ctx!.lineTo(x, y) : ctx!.moveTo(x, y);
+          }
+          ctx!.strokeStyle = colours[curve];
+          ctx!.lineWidth = curve === 1 ? 1.6 : 1;
+          ctx!.stroke();
+        }
+      } else if (variant === 'field') {
+        for (let row = 0; row < 4; row++) for (let column = 0; column < 7; column++) {
+          const x = 54 + column * 65, y = 34 + row * 50;
+          let angle = Math.atan2(110 - y, 250 - x) + .25 * Math.sin(phase + x * .006);
+          let length = 11 + 2 * Math.sin(phase * 1.6 + x * .02 + y * .03);
           if (pointer && !motion.matches) {
-            const dx = x - pointer[0], dy = y - pointer[1];
-            const d = Math.hypot(dx, dy) || 1;
-            const force = 18 * Math.exp(-d * d / 2200);
-            x += dx / d * force;
-            y += dy / d * force;
+            const dx = pointer[0] - x, dy = pointer[1] - y;
+            angle += Math.atan2(dy, dx) * .13 * Math.exp(-(dx * dx + dy * dy) / 5000);
           }
           if (ripple && !motion.matches) {
-            const dx = x - ripple.x, dy = y - ripple.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const force = 12 * Math.exp(-Math.pow((d - age * 105) / 20, 2)) * (1 - age / 1.4);
-            x += dx / d * force;
-            y += dy / d * force;
+            const distance = Math.hypot(x - ripple.x, y - ripple.y);
+            length += 8 * Math.exp(-Math.pow((distance - age * 100) / 18, 2)) * (1 - age / 1.4);
           }
-          points.push([x, y]);
+          const endX = x + Math.cos(angle) * length, endY = y + Math.sin(angle) * length;
+          ctx!.strokeStyle = colours[(row + column) % 3];
+          ctx!.lineWidth = 1.2;
+          ctx!.beginPath(); ctx!.moveTo(x, y); ctx!.lineTo(endX, endY); ctx!.stroke();
+          ctx!.beginPath(); ctx!.arc(endX, endY, 1.8, 0, Math.PI * 2); ctx!.fillStyle = colours[(row + column) % 3]; ctx!.fill();
         }
-        ctx!.beginPath();
-        points.forEach(([x, y], i) => i ? ctx!.lineTo(x, y) : ctx!.moveTo(x, y));
-        ctx!.closePath();
-        ctx!.strokeStyle = colours[curve];
-        ctx!.lineWidth = curve === 0 ? 1.5 : 1;
-        ctx!.stroke();
-        ctx!.fillStyle = colours[curve];
-        for (let i = 12; i < points.length; i += 36) {
+      } else if (variant === 'lattice') {
+        const nodes: [number, number][] = [];
+        for (let row = 0; row < 5; row++) for (let column = 0; column < 9; column++) {
+          const baseX = 50 + column * 50, baseY = 26 + row * 42;
+          let x = baseX + 3 * Math.sin(phase + row * .7 + column * .35);
+          let y = baseY + 3 * Math.cos(phase * .8 + column * .4 + row * .55);
+          if (pointer && !motion.matches) {
+            const dx = x - pointer[0], dy = y - pointer[1];
+            const force = 8 * Math.exp(-(dx * dx + dy * dy) / 3000);
+            x += dx * force / 100; y += dy * force / 100;
+          }
+          if (ripple && !motion.matches) {
+            const distance = Math.hypot(x - ripple.x, y - ripple.y);
+            const force = 5 * Math.exp(-Math.pow((distance - age * 115) / 17, 2)) * (1 - age / 1.4);
+            x += force * Math.cos(phase + column); y += force * Math.sin(phase + row);
+          }
+          nodes.push([x, y]);
+        }
+        ctx!.lineWidth = 1;
+        for (let row = 0; row < 5; row++) for (let column = 0; column < 9; column++) {
+          const index = row * 9 + column;
+          const node = nodes[index];
+          if (!node) continue;
+          const [x, y] = node;
+          ctx!.strokeStyle = colours[(row + column) % 3];
+          const right = nodes[index + 1], below = nodes[index + 9];
+          if (column < 8 && right) { ctx!.beginPath(); ctx!.moveTo(x, y); ctx!.lineTo(right[0], right[1]); ctx!.stroke(); }
+          if (row < 4 && below) { ctx!.beginPath(); ctx!.moveTo(x, y); ctx!.lineTo(below[0], below[1]); ctx!.stroke(); }
+          ctx!.beginPath(); ctx!.arc(x, y, 1.6 + .7 * (1 + Math.sin(phase * 2 + index)) / 2, 0, Math.PI * 2);
+          ctx!.fillStyle = colours[(row + column) % 3]; ctx!.fill();
+        }
+      } else {
+        for (let curve = 0; curve < 3; curve++) {
+          const points: [number, number][] = [];
+          for (let i = 0; i <= 180; i++) {
+            const t = i / 180 * Math.PI * 2;
+            let x = 250 + 185 * Math.sin(3 * t + phase + curve * .38);
+            let y = 110 + 72 * Math.sin(2 * t + .18 * Math.sin(phase));
+            if (pointer && !motion.matches) {
+              const dx = x - pointer[0], dy = y - pointer[1];
+              const d = Math.hypot(dx, dy) || 1;
+              const force = 18 * Math.exp(-d * d / 2200);
+              x += dx / d * force; y += dy / d * force;
+            }
+            if (ripple && !motion.matches) {
+              const dx = x - ripple.x, dy = y - ripple.y;
+              const d = Math.hypot(dx, dy) || 1;
+              const force = 12 * Math.exp(-Math.pow((d - age * 105) / 20, 2)) * (1 - age / 1.4);
+              x += dx / d * force; y += dy / d * force;
+            }
+            points.push([x, y]);
+          }
           ctx!.beginPath();
-          ctx!.arc(points[i][0], points[i][1], curve === 0 ? 2.5 : 1.8, 0, Math.PI * 2);
-          ctx!.fill();
+          points.forEach(([x, y], i) => i ? ctx!.lineTo(x, y) : ctx!.moveTo(x, y));
+          ctx!.closePath(); ctx!.strokeStyle = colours[curve];
+          ctx!.lineWidth = curve === 0 ? 1.5 : 1; ctx!.stroke();
+          ctx!.fillStyle = colours[curve];
+          for (let i = 12; i < points.length; i += 36) {
+            ctx!.beginPath(); ctx!.arc(points[i][0], points[i][1], curve === 0 ? 2.5 : 1.8, 0, Math.PI * 2); ctx!.fill();
+          }
         }
       }
     }

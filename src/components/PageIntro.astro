@@ -1,11 +1,12 @@
 ---
 import PortfolioBackdrop from './PortfolioBackdrop.astro';
-interface Props { eyebrow: string; title: string; description?: string; animated?: boolean; }
-const { eyebrow, title, description, animated = false } = Astro.props;
+type Animation = 'wave' | 'field' | 'lattice';
+interface Props { eyebrow: string; title: string; description?: string; animation?: Animation; }
+const { eyebrow, title, description, animation } = Astro.props;
 ---
-<header class:list={['page-intro', { 'page-intro-animated': animated }]} data-portfolio-scene={animated ? '' : undefined}>
-  {animated && <PortfolioBackdrop />}
-  <div class="container" data-portfolio-enter={animated ? '' : undefined}>
+<header class:list={['page-intro', { 'page-intro-animated': animation }]} data-portfolio-scene={animation ? '' : undefined}>
+  {animation && <PortfolioBackdrop variant={animation} />}
+  <div class="container" data-portfolio-enter={animation ? '' : undefined}>
     <p class="eyebrow">{eyebrow}</p>
     <h1>{title}</h1>
     {description && <p class="page-description">{description}</p>}
